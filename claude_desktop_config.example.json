@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "commerce-anomaly": {
+      "command": "C:\\dev\\commerce-anomaly-sql-mcp\\.venv\\Scripts\\python.exe",
+      "args": [
+        "C:\\dev\\commerce-anomaly-sql-mcp\\src\\server.py"
+      ],
+      "env": {
+        "COMMERCE_DB": "C:\\dev\\commerce-anomaly-sql-mcp\\data\\commerce.db"
+      }
+    }
+  }
+}

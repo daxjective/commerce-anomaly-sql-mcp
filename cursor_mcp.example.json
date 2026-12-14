@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "commerce-anomaly": {
+      "command": "/home/dabin/dev/commerce-anomaly-sql-mcp/.venv/bin/python",
+      "args": ["/home/dabin/dev/commerce-anomaly-sql-mcp/src/server.py"],
+      "env": {
+        "COMMERCE_DB": "/home/dabin/dev/commerce-anomaly-sql-mcp/data/commerce.db"
+      }
+    }
+  }
+}

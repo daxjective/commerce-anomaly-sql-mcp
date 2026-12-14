@@ -1,0 +1,49 @@
+{
+  "seed": 20261214,
+  "generated_at": "2026-12-14T22:52:34",
+  "counts": {
+    "products": 60,
+    "orders": 90,
+    "settlements": 84
+  },
+  "thresholds": {
+    "excessive_discount_rate": 50.0,
+    "fee_rate": 0.1
+  },
+  "anomalies": {
+    "price": {
+      "negative_margin": [
+        "P0003",
+        "P0017",
+        "P0029",
+        "P0038"
+      ],
+      "invalid_price": [
+        "P0029",
+        "P0038"
+      ],
+      "excessive_discount": [
+        "P0012",
+        "P0029",
+        "P0038",
+        "P0044"
+      ],
+      "discount_rate_mismatch": [
+        "P0008",
+        "P0021"
+      ]
+    },
+    "settlement": {
+      "amount_mismatch": [
+        "O10004",
+        "O10020",
+        "O10033"
+      ],
+      "duplicate_settlement": [
+        "O10040",
+        "O10046",
+        "O10060"
+      ]
+    }
+  }
+}

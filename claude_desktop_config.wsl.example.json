@@ -1,0 +1,15 @@
+{
+  "_comment": "WSL2(우분투) 안에서 프로젝트를 돌릴 때, Windows용 Claude Desktop에 붙이는 예시입니다. 경로를 본인 환경에 맞게 수정하세요.",
+  "mcpServers": {
+    "commerce-anomaly": {
+      "command": "wsl.exe",
+      "args": [
+        "-d",
+        "Ubuntu",
+        "--",
+        "/home/dabin/dev/commerce-anomaly-sql-mcp/.venv/bin/python",
+        "/home/dabin/dev/commerce-anomaly-sql-mcp/src/server.py"
+      ]
+    }
+  }
+}

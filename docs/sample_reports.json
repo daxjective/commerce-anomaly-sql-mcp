@@ -1,0 +1,584 @@
+{
+  "note": "scripts/seed_db.py(SEED=20261214)로 생성한 data/commerce.db 기준 실제 실행 결과",
+  "get_schema": {
+    "database": "commerce.db (SQLite, 읽기 전용)",
+    "generated_at": "2026-12-14T22:53:56",
+    "tables": [
+      {
+        "table": "orders",
+        "row_count": 90,
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "TEXT",
+            "not_null": false,
+            "primary_key": true
+          },
+          {
+            "name": "product_id",
+            "type": "TEXT",
+            "not_null": true,
+            "primary_key": false
+          },
+          {
+            "name": "quantity",
+            "type": "INTEGER",
+            "not_null": true,
+            "primary_key": false
+          },
+          {
+            "name": "payment_amount",
+            "type": "INTEGER",
+            "not_null": true,
+            "primary_key": false
+          },
+          {
+            "name": "ordered_at",
+            "type": "TEXT",
+            "not_null": true,
+            "primary_key": false
+          },
+          {
+            "name": "status",
+            "type": "TEXT",
+            "not_null": true,
+            "primary_key": false
+          }
+        ],
+        "foreign_keys": [
+          {
+            "column": "product_id",
+            "references": "products.product_id"
+          }
+        ]
+      },
+      {
+        "table": "products",
+        "row_count": 60,
+        "columns": [
+          {
+            "name": "product_id",
+            "type": "TEXT",
+            "not_null": false,
+            "primary_key": true
+          },
+          {
+            "name": "name",
+            "type": "TEXT",
+            "not_null": true,
+            "primary_key": false
+          },
+          {
+            "name": "category",
+            "type": "TEXT",
+            "not_null": true,
+            "primary_key": false
+          },
+          {
+            "name": "cost_price",
+            "type": "INTEGER",
+            "not_null": true,
+            "primary_key": false
+          },
+          {
+            "name": "list_price",
+            "type": "INTEGER",
+            "not_null": true,
+            "primary_key": false
+          },
+          {
+            "name": "sale_price",
+            "type": "INTEGER",
+            "not_null": true,
+            "primary_key": false
+          },
+          {
+            "name": "discount_rate",
+            "type": "REAL",
+            "not_null": true,
+            "primary_key": false
+          }
+        ],
+        "foreign_keys": []
+      },
+      {
+        "table": "settlements",
+        "row_count": 84,
+        "columns": [
+          {
+            "name": "settlement_id",
+            "type": "TEXT",
+            "not_null": false,
+            "primary_key": true
+          },
+          {
+            "name": "order_id",
+            "type": "TEXT",
+            "not_null": true,
+            "primary_key": false
+          },
+          {
+            "name": "expected_amount",
+            "type": "INTEGER",
+            "not_null": true,
+            "primary_key": false
+          },
+          {
+            "name": "fee",
+            "type": "INTEGER",
+            "not_null": true,
+            "primary_key": false
+          },
+          {
+            "name": "settled_at",
+            "type": "TEXT",
+            "not_null": true,
+            "primary_key": false
+          },
+          {
+            "name": "status",
+            "type": "TEXT",
+            "not_null": true,
+            "primary_key": false
+          }
+        ],
+        "foreign_keys": [
+          {
+            "column": "order_id",
+            "references": "orders.order_id"
+          }
+        ]
+      }
+    ],
+    "row_counts": {
+      "orders": 90,
+      "products": 60,
+      "settlements": 84
+    },
+    "relationships": [
+      "orders.product_id → products.product_id",
+      "settlements.order_id → orders.order_id"
+    ],
+    "summary": [
+      "orders: 90행 (6개 컬럼)",
+      "products: 60행 (7개 컬럼)",
+      "settlements: 84행 (6개 컬럼)"
+    ],
+    "notes": [
+      "products: 상품 마스터(원가·정상가·판매가·표기 할인율)",
+      "orders: 주문(수량·결제금액·주문일시·상태 / 취소·반품 포함)",
+      "settlements: 주문별 정산(정산예정액·수수료·정산일·상태)",
+      "정상 정산식: 정산예정액 = 결제금액 - 수수료(결제금액의 10%)"
+    ],
+    "database_path": "/workspace/work/commerce-anomaly-sql-mcp/data/commerce.db"
+  },
+  "detect_price_anomalies": {
+    "report": "PRICE_ANOMALY",
+    "generated_at": "2026-12-14T22:53:56",
+    "scope": {
+      "products_scanned": 60
+    },
+    "thresholds": {
+      "max_discount_rate_pct": 50.0,
+      "min_rate_mismatch_pp": 1.0
+    },
+    "summary": {
+      "total_findings": 12,
+      "flagged_products": 8,
+      "findings_by_type": {
+        "PRICE_NEGATIVE_MARGIN": 4,
+        "PRICE_INVALID": 2,
+        "PRICE_RATE_MISMATCH": 2,
+        "PRICE_EXCESSIVE_DISCOUNT": 4
+      },
+      "estimated_margin_loss_krw": 10500
+    },
+    "findings": [
+      {
+        "type": "PRICE_NEGATIVE_MARGIN",
+        "severity": "CRITICAL",
+        "product_id": "P0017",
+        "name": "유기농 원두 500g",
+        "category": "식품",
+        "cost_price": 12000,
+        "list_price": 19000,
+        "sale_price": 9900,
+        "margin_krw": -2100,
+        "margin_rate_pct": -17.5,
+        "computed_discount_rate_pct": 47.9,
+        "displayed_discount_rate_pct": 47.9,
+        "sold_units": 5,
+        "message": "판매가 9,900원이 원가 12,000원보다 낮아 개당 2,100원 역마진입니다(마진율 -17.5%).",
+        "loss_per_unit_krw": 2100,
+        "estimated_margin_loss_krw": 10500,
+        "recommended_action": "판매가 상향 또는 프로모션 예산으로 손실 승인 필요"
+      },
+      {
+        "type": "PRICE_INVALID",
+        "severity": "CRITICAL",
+        "product_id": "P0029",
+        "name": "세탁 세제 리필 2L",
+        "category": "생활용품",
+        "cost_price": 9000,
+        "list_price": 25000,
+        "sale_price": 0,
+        "margin_krw": -9000,
+        "margin_rate_pct": -100.0,
+        "computed_discount_rate_pct": 100.0,
+        "displayed_discount_rate_pct": 100.0,
+        "sold_units": 0,
+        "message": "판매가가 0원입니다. 0원 이하 가격은 입력 오류로 판단됩니다.",
+        "recommended_action": "상품 판매 중지 후 판매가 재입력"
+      },
+      {
+        "type": "PRICE_NEGATIVE_MARGIN",
+        "severity": "CRITICAL",
+        "product_id": "P0029",
+        "name": "세탁 세제 리필 2L",
+        "category": "생활용품",
+        "cost_price": 9000,
+        "list_price": 25000,
+        "sale_price": 0,
+        "margin_krw": -9000,
+        "margin_rate_pct": -100.0,
+        "computed_discount_rate_pct": 100.0,
+        "displayed_discount_rate_pct": 100.0,
+        "sold_units": 0,
+        "message": "판매가 0원이 원가 9,000원보다 낮아 개당 9,000원 역마진입니다(마진율 -100.0%).",
+        "loss_per_unit_krw": 9000,
+        "estimated_margin_loss_krw": 0,
+        "recommended_action": "판매가 상향 또는 프로모션 예산으로 손실 승인 필요"
+      },
+      {
+        "type": "PRICE_INVALID",
+        "severity": "CRITICAL",
+        "product_id": "P0038",
+        "name": "휴대용 SSD 1TB",
+        "category": "디지털",
+        "cost_price": 15000,
+        "list_price": 29000,
+        "sale_price": -1000,
+        "margin_krw": -16000,
+        "margin_rate_pct": -106.7,
+        "computed_discount_rate_pct": 103.4,
+        "displayed_discount_rate_pct": 103.4,
+        "sold_units": 0,
+        "message": "판매가가 -1,000원입니다. 0원 이하 가격은 입력 오류로 판단됩니다.",
+        "recommended_action": "상품 판매 중지 후 판매가 재입력"
+      },
+      {
+        "type": "PRICE_NEGATIVE_MARGIN",
+        "severity": "CRITICAL",
+        "product_id": "P0038",
+        "name": "휴대용 SSD 1TB",
+        "category": "디지털",
+        "cost_price": 15000,
+        "list_price": 29000,
+        "sale_price": -1000,
+        "margin_krw": -16000,
+        "margin_rate_pct": -106.7,
+        "computed_discount_rate_pct": 103.4,
+        "displayed_discount_rate_pct": 103.4,
+        "sold_units": 0,
+        "message": "판매가 -1,000원이 원가 15,000원보다 낮아 개당 16,000원 역마진입니다(마진율 -106.7%).",
+        "loss_per_unit_krw": 16000,
+        "estimated_margin_loss_krw": 0,
+        "recommended_action": "판매가 상향 또는 프로모션 예산으로 손실 승인 필요"
+      },
+      {
+        "type": "PRICE_NEGATIVE_MARGIN",
+        "severity": "HIGH",
+        "product_id": "P0003",
+        "name": "약산성 클렌저 150ml",
+        "category": "뷰티",
+        "cost_price": 26000,
+        "list_price": 40000,
+        "sale_price": 24000,
+        "margin_krw": -2000,
+        "margin_rate_pct": -7.7,
+        "computed_discount_rate_pct": 40.0,
+        "displayed_discount_rate_pct": 40.0,
+        "sold_units": 0,
+        "message": "판매가 24,000원이 원가 26,000원보다 낮아 개당 2,000원 역마진입니다(마진율 -7.7%).",
+        "loss_per_unit_krw": 2000,
+        "estimated_margin_loss_krw": 0,
+        "recommended_action": "판매가 상향 또는 프로모션 예산으로 손실 승인 필요"
+      },
+      {
+        "type": "PRICE_RATE_MISMATCH",
+        "severity": "HIGH",
+        "product_id": "P0008",
+        "name": "핸드크림 3종 세트",
+        "category": "뷰티",
+        "cost_price": 10000,
+        "list_price": 30000,
+        "sale_price": 27000,
+        "margin_krw": 17000,
+        "margin_rate_pct": 170.0,
+        "computed_discount_rate_pct": 10.0,
+        "displayed_discount_rate_pct": 50.0,
+        "sold_units": 0,
+        "message": "표기 할인율 50.0%와 실제 할인율 10.0%가 40.0%p 차이납니다.",
+        "rate_gap_pp": 40.0
+      },
+      {
+        "type": "PRICE_RATE_MISMATCH",
+        "severity": "HIGH",
+        "product_id": "P0021",
+        "name": "포기김치 3kg",
+        "category": "식품",
+        "cost_price": 12000,
+        "list_price": 40000,
+        "sale_price": 30000,
+        "margin_krw": 18000,
+        "margin_rate_pct": 150.0,
+        "computed_discount_rate_pct": 25.0,
+        "displayed_discount_rate_pct": 5.0,
+        "sold_units": 0,
+        "message": "표기 할인율 5.0%와 실제 할인율 25.0%가 20.0%p 차이납니다.",
+        "rate_gap_pp": 20.0
+      },
+      {
+        "type": "PRICE_EXCESSIVE_DISCOUNT",
+        "severity": "HIGH",
+        "product_id": "P0029",
+        "name": "세탁 세제 리필 2L",
+        "category": "생활용품",
+        "cost_price": 9000,
+        "list_price": 25000,
+        "sale_price": 0,
+        "margin_krw": -9000,
+        "margin_rate_pct": -100.0,
+        "computed_discount_rate_pct": 100.0,
+        "displayed_discount_rate_pct": 100.0,
+        "sold_units": 0,
+        "message": "실제 할인율이 100.0%로 임계값 50%를 넘습니다.",
+        "threshold_pct": 50.0
+      },
+      {
+        "type": "PRICE_EXCESSIVE_DISCOUNT",
+        "severity": "HIGH",
+        "product_id": "P0038",
+        "name": "휴대용 SSD 1TB",
+        "category": "디지털",
+        "cost_price": 15000,
+        "list_price": 29000,
+        "sale_price": -1000,
+        "margin_krw": -16000,
+        "margin_rate_pct": -106.7,
+        "computed_discount_rate_pct": 103.4,
+        "displayed_discount_rate_pct": 103.4,
+        "sold_units": 0,
+        "message": "실제 할인율이 103.4%로 임계값 50%를 넘습니다.",
+        "threshold_pct": 50.0
+      },
+      {
+        "type": "PRICE_EXCESSIVE_DISCOUNT",
+        "severity": "HIGH",
+        "product_id": "P0044",
+        "name": "등산 스틱 2개",
+        "category": "스포츠",
+        "cost_price": 5000,
+        "list_price": 25000,
+        "sale_price": 6000,
+        "margin_krw": 1000,
+        "margin_rate_pct": 20.0,
+        "computed_discount_rate_pct": 76.0,
+        "displayed_discount_rate_pct": 76.0,
+        "sold_units": 0,
+        "message": "실제 할인율이 76.0%로 임계값 50%를 넘습니다.",
+        "threshold_pct": 50.0
+      },
+      {
+        "type": "PRICE_EXCESSIVE_DISCOUNT",
+        "severity": "MEDIUM",
+        "product_id": "P0012",
+        "name": "방수 경량 패딩",
+        "category": "패션",
+        "cost_price": 8000,
+        "list_price": 32000,
+        "sale_price": 9900,
+        "margin_krw": 1900,
+        "margin_rate_pct": 23.8,
+        "computed_discount_rate_pct": 69.1,
+        "displayed_discount_rate_pct": 69.1,
+        "sold_units": 0,
+        "message": "실제 할인율이 69.1%로 임계값 50%를 넘습니다.",
+        "threshold_pct": 50.0
+      }
+    ],
+    "next_actions": [
+      "CRITICAL 상품은 판매 중지 또는 가격 즉시 수정",
+      "역마진 상품은 프로모션 예산 승인 여부 확인",
+      "표기 할인율 오류는 상품 페이지·광고 소재 문구 동시 수정"
+    ]
+  },
+  "detect_settlement_mismatches": {
+    "report": "SETTLEMENT_ANOMALY",
+    "generated_at": "2026-12-14T22:53:56",
+    "scope": {
+      "orders_scanned": 90,
+      "orders_with_settlement": 81,
+      "settlement_rule": "정산예정액 = 결제금액 - 수수료"
+    },
+    "thresholds": {
+      "tolerance_krw": 0
+    },
+    "summary": {
+      "amount_mismatch_count": 3,
+      "duplicate_settlement_count": 3,
+      "total_abs_diff_krw": 142970,
+      "amount_mismatch_net_diff_krw": 12530,
+      "total_findings": 6
+    },
+    "amount_mismatches": [
+      {
+        "type": "SETTLEMENT_AMOUNT_MISMATCH",
+        "severity": "HIGH",
+        "order_id": "O10020",
+        "product_id": "P0009",
+        "product_name": "오버핏 코튼 셔츠",
+        "quantity": 2,
+        "order_status": "결제완료",
+        "payment_amount": 80940,
+        "fee_krw": 8090,
+        "expected_net_amount": 72850,
+        "settlement_expected_amount": 84850,
+        "diff_krw": 12000,
+        "diff_rate_pct": 16.5,
+        "settlement_ids": [
+          "S50016"
+        ],
+        "settlement_statuses": [
+          "정산완료"
+        ],
+        "message": "결제금액 80,940원 - 수수료 8,090원 = 72,850원이어야 하는데 정산예정액이 84,850원으로 12,000원 과다 정산되었습니다.",
+        "recommended_action": "정산 예정 건이면 금액 정정, 지급 완료 건이면 차액 보전/회수 처리"
+      },
+      {
+        "type": "SETTLEMENT_AMOUNT_MISMATCH",
+        "severity": "MEDIUM",
+        "order_id": "O10033",
+        "product_id": "P0040",
+        "product_name": "스마트 워치 밴드",
+        "quantity": 1,
+        "order_status": "배송완료",
+        "payment_amount": 55340,
+        "fee_krw": 5530,
+        "expected_net_amount": 49810,
+        "settlement_expected_amount": 55340,
+        "diff_krw": 5530,
+        "diff_rate_pct": 11.1,
+        "settlement_ids": [
+          "S50028"
+        ],
+        "settlement_statuses": [
+          "정산예정"
+        ],
+        "message": "결제금액 55,340원 - 수수료 5,530원 = 49,810원이어야 하는데 정산예정액이 55,340원으로 5,530원 과다 정산되었습니다.",
+        "recommended_action": "정산 예정 건이면 금액 정정, 지급 완료 건이면 차액 보전/회수 처리"
+      },
+      {
+        "type": "SETTLEMENT_AMOUNT_MISMATCH",
+        "severity": "MEDIUM",
+        "order_id": "O10004",
+        "product_id": "P0052",
+        "product_name": "통계적 사고",
+        "quantity": 2,
+        "order_status": "배송완료",
+        "payment_amount": 90280,
+        "fee_krw": 9030,
+        "expected_net_amount": 81250,
+        "settlement_expected_amount": 76250,
+        "diff_krw": -5000,
+        "diff_rate_pct": -6.2,
+        "settlement_ids": [
+          "S50003"
+        ],
+        "settlement_statuses": [
+          "정산완료"
+        ],
+        "message": "결제금액 90,280원 - 수수료 9,030원 = 81,250원이어야 하는데 정산예정액이 76,250원으로 5,000원 과소 정산되었습니다.",
+        "recommended_action": "정산 예정 건이면 금액 정정, 지급 완료 건이면 차액 보전/회수 처리"
+      }
+    ],
+    "duplicate_settlements": [
+      {
+        "type": "SETTLEMENT_DUPLICATE",
+        "severity": "CRITICAL",
+        "order_id": "O10060",
+        "product_id": "P0027",
+        "product_name": "스테인리스 텀블러 500ml",
+        "order_status": "배송완료",
+        "payment_amount": 85280,
+        "settlement_count": 2,
+        "settlement_ids": [
+          "S50054",
+          "S50084"
+        ],
+        "settlement_statuses": [
+          "정산완료",
+          "정산완료"
+        ],
+        "fee_krw": 8530,
+        "expected_net_amount": 76750,
+        "total_expected_amount": 153500,
+        "diff_krw": 76750,
+        "message": "동일 주문에 정산이 2건 존재합니다(정산ID S50054, S50084). 정상 정산액 76,750원보다 76,750원 더 지급됩니다. 이중 지급 위험.",
+        "recommended_action": "중복 정산 취소 후 1건만 유지, 지급 완료분은 회수 검토"
+      },
+      {
+        "type": "SETTLEMENT_DUPLICATE",
+        "severity": "CRITICAL",
+        "order_id": "O10040",
+        "product_id": "P0030",
+        "product_name": "욕실 실리콘 트레이",
+        "order_status": "배송완료",
+        "payment_amount": 48540,
+        "settlement_count": 2,
+        "settlement_ids": [
+          "S50035",
+          "S50082"
+        ],
+        "settlement_statuses": [
+          "정산완료",
+          "정산완료"
+        ],
+        "fee_krw": 4850,
+        "expected_net_amount": 43690,
+        "total_expected_amount": 87380,
+        "diff_krw": 43690,
+        "message": "동일 주문에 정산이 2건 존재합니다(정산ID S50035, S50082). 정상 정산액 43,690원보다 43,690원 더 지급됩니다. 이중 지급 위험.",
+        "recommended_action": "중복 정산 취소 후 1건만 유지, 지급 완료분은 회수 검토"
+      },
+      {
+        "type": "SETTLEMENT_DUPLICATE",
+        "severity": "HIGH",
+        "order_id": "O10046",
+        "product_id": "P0024",
+        "product_name": "제주 감귤 5kg",
+        "order_status": "배송완료",
+        "payment_amount": 106860,
+        "settlement_count": 2,
+        "settlement_ids": [
+          "S50041",
+          "S50083"
+        ],
+        "settlement_statuses": [
+          "정산완료",
+          "정산예정"
+        ],
+        "fee_krw": 10690,
+        "expected_net_amount": 96170,
+        "total_expected_amount": 96170,
+        "diff_krw": 0,
+        "message": "동일 주문에 정산이 2건 존재합니다(정산ID S50041, S50083). 2건 합계는 정상 정산액과 같지만 정산이 쪼개져 있습니다(정산 체계 오류).",
+        "recommended_action": "중복 정산 취소 후 1건만 유지, 지급 완료분은 회수 검토"
+      }
+    ],
+    "next_actions": [
+      "과소 정산 건은 차액 보전, 과다 정산 건은 다음 정산에서 상계",
+      "중복 정산 건은 지급 여부 확인 후 취소·회수"
+    ]
+  }
+}

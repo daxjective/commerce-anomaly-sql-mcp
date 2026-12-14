@@ -1,0 +1,12 @@
+{
+  "servers": {
+    "commerce-anomaly": {
+      "type": "stdio",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": ["${workspaceFolder}/src/server.py"],
+      "env": {
+        "COMMERCE_DB": "${workspaceFolder}/data/commerce.db"
+      }
+    }
+  }
+}
