@@ -220,42 +220,40 @@ LLM은 이 JSON을 그대로 요약하거나, 필요한 항목만 골라 후속 
 
 ---
 
-## 8. 5분 안에 연결하기 (Windows 10/11 · WSL2 · 0원)
+## 8. Claude Desktop(무료 플랜 포함) 연결 및 사용 가이드
 
-### 0) 준비물
+Claude Desktop은 무료 플랜에서도 로컬 MCP 서버를 붙일 수 있습니다. 이 저장소는 API 키도,
+유료 서비스도, 가입도 필요 없습니다(0원). 준비물은 Python 3.10 이상과 Claude Desktop(무료 플랜 OK)뿐입니다.
+Windows는 python.org 설치 시 `Add python.exe to PATH`를 체크하세요.
 
-- Python 3.10 이상 (Windows: python.org 설치 시 `Add python.exe to PATH` 체크)
-- MCP 클라이언트: Claude Desktop(무료 플랜 OK) / VS Code(Copilot Chat) / Cursor 중 하나
-- 인터넷은 `mcp` 패키지 설치 때만 필요합니다. 실행은 완전 오프라인입니다.
+### 1) 설치 (0원, API 키 불필요)
 
-### 1) 설치
-
-**Windows(PowerShell)**
-
-```powershell
-cd C:\dev
-git clone <이 저장소 URL> commerce-anomaly-sql-mcp   # 또는 압축 해제
-cd commerce-anomaly-sql-mcp
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-
-**WSL2(Ubuntu)**
+**macOS / Linux**
 
 ```bash
-cd ~/dev
-git clone <이 저장소 URL> commerce-anomaly-sql-mcp
+git clone https://github.com/daxjective/commerce-anomaly-sql-mcp.git
 cd commerce-anomaly-sql-mcp
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-> 저장소에 `data/commerce.db` 가 포함되어 있어 별도 생성 없이 바로 실행됩니다.
-> DB를 새로 만들고 싶으면 `python scripts/seed_db.py` (같은 데이터가 재생성됩니다).
+**Windows(PowerShell)**
 
-### 2) 연결 전 자가 점검 (권장)
+```powershell
+cd C:\dev
+git clone https://github.com/daxjective/commerce-anomaly-sql-mcp.git
+cd commerce-anomaly-sql-mcp
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+> 의존성은 `mcp>=2.0,<3` 하나뿐입니다. `data/commerce.db`(상품 60·주문 90·정산 84건)가 저장소에
+> 포함되어 있어 별도 생성 없이 바로 실행됩니다. DB를 새로 만들려면 `python scripts/seed_db.py`.
+> 인터넷은 `pip install` 때만 필요하고, 서버 실행은 완전 오프라인입니다.
+
+연결 전 자가 점검(권장):
 
 ```bash
 python src/server.py --check
@@ -272,13 +270,19 @@ python src/server.py --check
 
 여기까지 나오면 서버·DB·탐지 로직이 정상입니다.
 
-### 3) Claude Desktop에 연결
+### 2) `claude_desktop_config.json` 경로
 
-1. Claude Desktop → **설정(Settings) → 개발자(Developer) → 설정 편집(Edit Config)**
-   *(버전에 따라 메뉴 이름이 다를 수 있습니다. 설정 파일 경로는 아래와 같습니다.)*
-   - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
-   - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
-2. 아래 내용을 붙여 넣고 **경로를 본인 환경에 맞게** 수정합니다. (`claude_desktop_config.example.json`)
+Claude Desktop → **설정(Settings) → 개발자(Developer) → 설정 편집(Edit Config)**으로 열거나,
+아래 파일을 직접 편집합니다. *(버전에 따라 메뉴 이름이 다를 수 있습니다.)*
+
+| OS | 설정 파일 경로 |
+|---|---|
+| Windows | `%APPDATA%\Claude\claude_desktop_config.json` |
+| macOS | `~/Library/Application Support/Claude/claude_desktop_config.json` |
+
+### 3) 복붙 설정 예시
+
+`claude_desktop_config.example.json`(Windows) 내용을 그대로 붙여 넣고 경로만 본인 환경에 맞게 바꿉니다.
 
 ```json
 {
@@ -292,10 +296,52 @@ python src/server.py --check
 }
 ```
 
-3. Claude Desktop을 **완전히 종료 후 재시작**합니다. 대화창 입력줄의 도구(🔌/🔨) 아이콘에
-   `commerce-anomaly` 와 툴 4개가 보이면 연결 성공입니다.
+macOS는 `.venv/bin/python`과 `/Users/<사용자>/dev/...` 경로로 바꿔 씁니다.
 
-**WSL2 안에서 돌릴 때**는 Windows의 Claude Desktop이 `wsl.exe` 를 통해 WSL 파이썬을 호출합니다.
+```json
+{
+  "mcpServers": {
+    "commerce-anomaly": {
+      "command": "/Users/<사용자>/dev/commerce-anomaly-sql-mcp/.venv/bin/python",
+      "args": ["/Users/<사용자>/dev/commerce-anomaly-sql-mcp/src/server.py"],
+      "env": { "COMMERCE_DB": "/Users/<사용자>/dev/commerce-anomaly-sql-mcp/data/commerce.db" }
+    }
+  }
+}
+```
+
+> 다른 MCP 서버를 이미 쓰고 있다면 `"mcpServers"` 안에 `"commerce-anomaly"` 항목만 합치면 됩니다.
+> WSL2(Ubuntu) 안에서 돌릴 때는 `claude_desktop_config.wsl.example.json`을 쓰는 9절을 참고하세요.
+
+### 4) Claude Desktop 재시작 및 연결 확인
+
+Claude Desktop을 **작업 표시줄 트레이에서 완전히 종료(Quit)** 하거나 macOS에서 `Cmd+Q`로 끈 뒤 다시 실행합니다.
+대화창 입력줄의 도구(🔨) 아이콘을 누르면 `commerce-anomaly` 서버와 툴 4종
+(`get_schema`, `run_readonly_sql`, `detect_price_anomalies`, `detect_settlement_mismatches`)이 보이면 연결 성공입니다.
+연결되지 않으면 Claude Desktop 로그(`%APPDATA%\Claude\logs\mcp-server-*.log`, macOS `~/Library/Logs/Claude/`)와
+`python src/server.py --check` 출력을 먼저 확인하세요.
+
+### 5) 바로 물어볼 수 있는 실전 프롬프트 4개
+
+```
+1) "DB 구조 보여줘. 어떤 테이블이 있고 각각 몇 건이야?"
+2) "가격이 이상한 상품 찾아줘. 손실이 큰 순서로, 왜 문제인지도 알려줘."
+3) "이번 정산에서 금액이 안 맞는 주문과 중복 정산된 주문을 정리해줘.
+    과다/과소 방향과 차액까지 표로 보여주고, 어떤 조치를 해야 하는지 알려줘."
+4) "카테고리별 평균 판매가와 할인율을 SQL로 뽑고, 할인율이 30% 넘는 상품이 많은 카테고리를 알려줘."
+```
+
+LLM은 필요할 때 `get_schema` → `run_readonly_sql` 또는 탐지 툴을 스스로 호출합니다.
+같은 결과를 MCP 없이 터미널에서 보려면 `python scripts/demo_report.py`를 실행하세요.
+툴 응답 전문(JSON)은 `docs/sample_reports.json`에 저장해 두었습니다(README·포트폴리오 캡처용).
+
+---
+
+## 9. 그 밖의 클라이언트 연결 (WSL2 · VS Code · Cursor)
+
+### WSL2 안에서 Claude Desktop에 연결
+
+Windows의 Claude Desktop이 `wsl.exe`를 통해 WSL 파이썬을 호출합니다.
 `claude_desktop_config.wsl.example.json` 참고:
 
 ```json
@@ -311,12 +357,12 @@ python src/server.py --check
 }
 ```
 
-> WSL 예시는 `env` 를 쓰지 않습니다. 서버가 자기 파일 위치를 기준으로 `data/commerce.db` 를 찾기 때문에
+> WSL 예시는 `env`를 쓰지 않습니다. 서버가 자기 파일 위치를 기준으로 `data/commerce.db`를 찾기 때문에
 > 경로만 정확하면 됩니다.
 
-### 4) VS Code에 연결 (Copilot Chat · agent 모드)
+### VS Code에 연결 (Copilot Chat · agent 모드)
 
-`.vscode/mcp.json` 이 이미 들어 있습니다. VS Code로 이 폴더를 열고
+`.vscode/mcp.json`이 이미 들어 있습니다. VS Code로 이 폴더를 열고
 명령 팔레트 → `MCP: List Servers` → `commerce-anomaly` 시작 → Copilot Chat을 **Agent 모드**로 전환하면
 툴 목록에 4개가 나타납니다.
 
@@ -333,14 +379,14 @@ python src/server.py --check
 }
 ```
 
-> Windows에서 VS Code를 쓰면 `command` 를 `${workspaceFolder}/.venv/Scripts/python.exe` 로 바꾸세요.
-> VS Code 버전에 따라 `mcp.json` 의 변수 치환(`${workspaceFolder}`)이 제한될 수 있습니다.
+> Windows에서 VS Code를 쓰면 `command`를 `${workspaceFolder}/.venv/Scripts/python.exe`로 바꾸세요.
+> VS Code 버전에 따라 `mcp.json`의 변수 치환(`${workspaceFolder}`)이 제한될 수 있습니다.
 > 서버가 보이지 않으면 절대경로로 바꿔 보세요.
 
-### 5) Cursor에 연결
+### Cursor에 연결
 
-`~/.cursor/mcp.json` (또는 프로젝트 `.cursor/mcp.json`)에 `cursor_mcp.example.json` 내용을 넣고,
-Cursor → Settings → MCP 에서 서버가 초록불이 되는지 확인합니다.
+`~/.cursor/mcp.json`(또는 프로젝트 `.cursor/mcp.json`)에 `cursor_mcp.example.json` 내용을 넣고,
+Cursor → Settings → MCP에서 서버가 초록불이 되는지 확인합니다.
 
 ```json
 {
@@ -352,27 +398,6 @@ Cursor → Settings → MCP 에서 서버가 초록불이 되는지 확인합니
   }
 }
 ```
-
----
-
-## 9. 이렇게 물어보면 됩니다 (프롬프트 예시)
-
-```
-1) "DB 구조 보여줘. 어떤 테이블이 있고 각각 몇 건이야?"
-2) "가격이 이상한 상품 찾아줘. 손실이 큰 순서로, 왜 문제인지도 알려줘."
-3) "이번 정산에서 금액이 안 맞는 주문과 중복 정산된 주문을 정리해줘.
-    과다/과소 방향과 차액까지 표로 보여주고, 어떤 조치를 해야 하는지 알려줘."
-4) "카테고리별 평균 판매가와 할인율을 SQL로 뽑고, 할인율이 30% 넘는 상품이 많은 카테고리를 알려줘."
-```
-
-LLM은 필요할 때 `get_schema` → `run_readonly_sql` 또는 탐지 툴을 스스로 호출합니다.
-같은 결과를 MCP 없이 터미널에서 보려면:
-
-```bash
-python scripts/demo_report.py
-```
-
-툴 응답 전문(JSON)은 `docs/sample_reports.json` 에 저장해 두었습니다 : README·포트폴리오 캡처용.
 
 ---
 
